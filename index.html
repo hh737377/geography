@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مراجعة الجغرافيا – الوحدات السادسة والسابعة والثامنة</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap');
+
+  :root {
+    --bg: #0f1923;
+    --card: #1a2738;
+    --card2: #1e2f42;
+    --accent: #00c9a7;
+    --accent2: #0090d4;
+    --gold: #f5c842;
+    --text: #e8f0f8;
+    --muted: #7a9ab8;
+    --wrong: #e05252;
+    --right: #27c97a;
+    --border: #2a3f58;
+    --radius: 14px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Cairo', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ========== SPLASH ========== */
+  #splash {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+    background: radial-gradient(ellipse at 60% 20%, #0a2540 0%, #0f1923 70%);
+    text-align: center;
+  }
+  .splash-icon { font-size: 4rem; margin-bottom: 1rem; }
+  .splash-title { font-size: 2rem; font-weight: 900; color: var(--accent); margin-bottom: .5rem; }
+  .splash-sub { color: var(--muted); font-size: 1rem; margin-bottom: 1.5rem; }
+  .splash-stats { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; margin-bottom: 2rem; }
+  .stat-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: .8rem 1.4rem;
+    font-size: .9rem;
+  }
+  .stat-num { font-size: 1.5rem; font-weight: 900; color: var(--gold); }
+  .btn-start {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff;
+    border: none;
+    border-radius: 50px;
+    padding: .9rem 2.5rem;
+    font-size: 1.1rem;
+    font-family: 'Cairo', sans-serif;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform .15s, box-shadow .15s;
+    box-shadow: 0 4px 20px #00c9a733;
+  }
+  .btn-start:hover { transform: translateY(-2px); box-shadow: 0 6px 28px #00c9a755; }
+
+  /* ========== INDEX ========== */
+  #index-screen {
+    display: none;
+    padding: 2rem 1rem;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+  .index-title { font-size: 1.4rem; font-weight: 700; color: var(--accent); margin-bottom: 1.2rem; text-align: center; }
+  .section-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+  .section-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem 1.2rem;
+    cursor: pointer;
+    transition: border-color .2s, transform .15s;
+    position: relative;
+  }
+  .section-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .section-card .sc-num { font-size: .75rem; color: var(--muted); margin-bottom: .3rem; }
+  .section-card .sc-name { font-size: 1rem; font-weight: 700; }
+  .section-card .sc-count { font-size: .82rem; color: var(--gold); margin-top: .3rem; }
+  .section-card .sc-prog {
+    position: absolute; left: 1rem; top: 1rem;
+    width: 36px; height: 36px;
+  }
+  .sc-prog-circle { fill: none; stroke: var(--border); stroke-width: 3; }
+  .sc-prog-arc { fill: none; stroke: var(--right); stroke-width: 3; stroke-linecap: round;
+    stroke-dasharray: 100; stroke-dashoffset: 100; transition: stroke-dashoffset .5s; transform: rotate(-90deg); transform-origin: 50% 50%; }
+
+  /* ========== QUIZ ========== */
+  #quiz-screen {
+    display: none;
+    padding: 1rem;
+    max-width: 780px;
+    margin: 0 auto;
+    min-height: 100vh;
+  }
+
+  /* topbar */
+  .topbar {
+    display: flex;
+    align-items: center;
+    gap: .8rem;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+  }
+  .btn-back {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 8px;
+    padding: .4rem .9rem;
+    font-family: 'Cairo', sans-serif;
+    font-size: .85rem;
+    cursor: pointer;
+  }
+  .section-label { font-size: .9rem; color: var(--muted); flex: 1; }
+  .score-pill {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 50px;
+    padding: .3rem .9rem;
+    font-size: .85rem;
+    font-weight: 700;
+    color: var(--gold);
+  }
+
+  /* progress bar */
+  .progress-wrap { background: var(--card); border-radius: 50px; height: 6px; margin-bottom: 1rem; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); border-radius: 50px; transition: width .4s; }
+
+  /* q-counter */
+  .q-counter { font-size: .82rem; color: var(--muted); margin-bottom: .6rem; text-align: center; }
+
+  /* question card */
+  .q-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.4rem 1.5rem;
+    margin-bottom: 1rem;
+    font-size: 1.05rem;
+    font-weight: 600;
+    line-height: 1.6;
+  }
+
+  /* options */
+  .options { display: flex; flex-direction: column; gap: .6rem; margin-bottom: 1rem; }
+  .opt-btn {
+    background: var(--card2);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: .85rem 1.1rem;
+    font-family: 'Cairo', sans-serif;
+    font-size: .95rem;
+    font-weight: 600;
+    color: var(--text);
+    text-align: right;
+    cursor: pointer;
+    transition: border-color .15s, background .15s;
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+  }
+  .opt-btn:hover:not(:disabled) { border-color: var(--accent2); background: #1e3a55; }
+  .opt-btn .opt-letter {
+    min-width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: .78rem; font-weight: 700;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+  .opt-btn.correct { border-color: var(--right); background: #0d2e1e; }
+  .opt-btn.correct .opt-letter { background: var(--right); color: #fff; }
+  .opt-btn.wrong { border-color: var(--wrong); background: #2e0d0d; }
+  .opt-btn.wrong .opt-letter { background: var(--wrong); color: #fff; }
+  .opt-btn:disabled { cursor: default; }
+
+  /* feedback */
+  .feedback {
+    border-radius: 10px;
+    padding: .8rem 1rem;
+    font-size: .9rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    display: none;
+    align-items: center;
+    gap: .5rem;
+  }
+  .feedback.correct-fb { background: #0d2e1e; border: 1px solid var(--right); color: var(--right); }
+  .feedback.wrong-fb { background: #2e0d0d; border: 1px solid var(--wrong); color: var(--wrong); }
+
+  /* nav buttons */
+  .q-nav { display: flex; gap: .6rem; flex-wrap: wrap; }
+  .btn-check {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: .7rem 1.4rem;
+    font-family: 'Cairo', sans-serif;
+    font-size: .95rem;
+    font-weight: 700;
+    cursor: pointer;
+    flex: 1;
+    min-width: 120px;
+  }
+  .btn-next {
+    background: var(--card2);
+    border: 1px solid var(--accent2);
+    color: var(--accent2);
+    border-radius: 8px;
+    padding: .7rem 1.4rem;
+    font-family: 'Cairo', sans-serif;
+    font-size: .95rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: none;
+  }
+  .btn-next.visible { display: block; }
+
+  /* ========== RESULTS ========== */
+  #result-screen {
+    display: none;
+    padding: 2rem 1rem;
+    max-width: 680px;
+    margin: 0 auto;
+    text-align: center;
+  }
+  .result-emoji { font-size: 4rem; margin-bottom: .5rem; }
+  .result-title { font-size: 1.5rem; font-weight: 900; color: var(--accent); margin-bottom: 1rem; }
+  .result-ring {
+    width: 140px; height: 140px;
+    margin: 0 auto 1.5rem;
+  }
+  .ring-bg { fill: none; stroke: var(--border); stroke-width: 10; }
+  .ring-arc { fill: none; stroke: var(--accent); stroke-width: 10; stroke-linecap: round;
+    stroke-dasharray: 352; stroke-dashoffset: 352; transform: rotate(-90deg); transform-origin: 50% 50%;
+    transition: stroke-dashoffset 1s; }
+  .ring-label { font-size: 1.8rem; font-weight: 900; fill: var(--text); }
+  .ring-sub { font-size: .7rem; fill: var(--muted); }
+  .result-stats { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; margin-bottom: 2rem; }
+  .rs-box { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: .8rem 1.2rem; min-width: 120px; }
+  .rs-num { font-size: 1.6rem; font-weight: 900; }
+  .rs-lbl { font-size: .78rem; color: var(--muted); }
+  .result-msg { font-size: 1rem; color: var(--muted); margin-bottom: 1.5rem; }
+  .btn-retry {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff; border: none; border-radius: 50px;
+    padding: .8rem 2rem; font-family: 'Cairo', sans-serif;
+    font-size: 1rem; font-weight: 700; cursor: pointer; margin: .3rem;
+    box-shadow: 0 4px 18px #00c9a733;
+  }
+  .btn-retry2 {
+    background: var(--card); border: 1px solid var(--border);
+    color: var(--text); border-radius: 50px;
+    padding: .8rem 2rem; font-family: 'Cairo', sans-serif;
+    font-size: 1rem; font-weight: 700; cursor: pointer; margin: .3rem;
+  }
+
+  /* ========== RESPONSIVE ========== */
+  @media(max-width:480px){
+    .splash-title { font-size: 1.5rem; }
+    .q-card { font-size: .95rem; padding: 1rem; }
+    .opt-btn { font-size: .88rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="splash-icon">🌍</div>
+  <div class="splash-title">مراجعة الجغرافيا</div>
+  <div class="splash-sub">الوحدات السادسة · السابعة · الثامنة &nbsp;|&nbsp; اختيار من متعدد فقط</div>
+  <div class="splash-stats">
+    <div class="stat-box"><div class="stat-num">90</div>سؤالاً</div>
+    <div class="stat-box"><div class="stat-num">8</div>وحدات فرعية</div>
+    <div class="stat-box"><div class="stat-num">4</div>خيارات لكل سؤال</div>
+  </div>
+  <button class="btn-start" onclick="showIndex()">ابدأ المراجعة</button>
+</div>
+
+<!-- INDEX -->
+<div id="index-screen">
+  <div class="index-title">اختر القسم</div>
+  <div class="section-grid" id="section-grid"></div>
+</div>
+
+<!-- QUIZ -->
+<div id="quiz-screen">
+  <div class="topbar">
+    <button class="btn-back" onclick="showIndex()">← الأقسام</button>
+    <span class="section-label" id="quiz-section-label"></span>
+    <span class="score-pill" id="score-pill">0 / 0</span>
+  </div>
+  <div class="progress-wrap"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+  <div class="q-counter" id="q-counter"></div>
+  <div class="q-card" id="q-text"></div>
+  <div class="options" id="options"></div>
+  <div class="feedback" id="feedback"></div>
+  <div class="q-nav">
+    <button class="btn-check" id="btn-check" onclick="checkAnswer()">تحقق من الإجابة</button>
+    <button class="btn-next" id="btn-next" onclick="nextQ()">التالي ←</button>
+  </div>
+</div>
+
+<!-- RESULT -->
+<div id="result-screen">
+  <div class="result-emoji" id="result-emoji">🎉</div>
+  <div class="result-title" id="result-title"></div>
+  <svg class="result-ring" viewBox="0 0 120 120">
+    <circle class="ring-bg" cx="60" cy="60" r="56"/>
+    <circle class="ring-arc" id="ring-arc" cx="60" cy="60" r="56"/>
+    <text class="ring-label" x="60" y="65" text-anchor="middle" id="ring-pct"></text>
+    <text class="ring-sub" x="60" y="80" text-anchor="middle">النسبة</text>
+  </svg>
+  <div class="result-stats" id="result-stats"></div>
+  <div class="result-msg" id="result-msg"></div>
+  <div>
+    <button class="btn-retry" onclick="retrySection()">إعادة المحاولة</button>
+    <button class="btn-retry2" onclick="showIndex()">اختر قسمًا آخر</button>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// DATA  – 90 MCQ questions across 8 sections
+// ============================================================
+const SECTIONS = [
+  {
+    id: 0,
+    name: "الغلاف الجوي – مكوناته وطبقاته",
+    questions: [
+      { q: "ما سُمك الغلاف الجوي المحيط بالأرض تقريبًا؟", opts: ["10.000 كم","1.000 كم","29 كم","500 كم"], ans: 0 },
+      { q: "أعلى الغازات نسبةً في الغلاف الجوي هو:", opts: ["الأكسجين","ثاني أكسيد الكربون","النيتروجين","بخار الماء"], ans: 2 },
+      { q: "ما نسبة الأكسجين في الغلاف الجوي؟", opts: ["78%","97%","21%","1%"], ans: 2 },
+      { q: "تتركز 97% من غازات الغلاف الجوي في الجزء السفلي الذي يبلغ سُمكه:", opts: ["10 كم","29 كم","76 كم","50 كم"], ans: 1 },
+      { q: "الطبقة الأقرب إلى سطح الأرض في الغلاف الجوي هي:", opts: ["الستراتوسفير","الميزوسفير","التروبوسفير","الثيرموسفير"], ans: 2 },
+      { q: "منطقة نشوء السحب والأمطار والعواصف توجد في طبقة:", opts: ["الميزوسفير","الإكسوسفير","التروبوسفير","الستراتوسفير"], ans: 2 },
+      { q: "بمعدل كم درجة مئوية تنخفض الحرارة كلما ارتفعنا 150 مترًا في التروبوسفير؟", opts: ["درجتان","نصف درجة","درجة واحدة","3 درجات"], ans: 2 },
+      { q: "طبقة الغلاف الجوي التي تحتوي على غاز الأوزون هي:", opts: ["الثيرموسفير","الستراتوسفير","الإكسوسفير","الميزوسفير"], ans: 1 },
+      { q: "في أي طبقة تحترق الشهب ومفتتات النيازك القادمة من الفضاء؟", opts: ["الإكسوسفير","التروبوسفير","الستراتوسفير","الميزوسفير"], ans: 3 },
+      { q: "قد تصل درجة الحرارة في الثيرموسفير عند حدودها العليا إلى:", opts: ["100 درجة","500 درجة","1000 درجة","200 درجة"], ans: 2 },
+      { q: "آخر طبقة في الغلاف الجوي قبل الفضاء الخارجي هي:", opts: ["الثيرموسفير","الميزوسفير","الستراتوسفير","الإكسوسفير"], ans: 3 },
+    ]
+  },
+  {
+    id: 1,
+    name: "الإشعاع الشمسي والحرارة والضغط الجوي",
+    questions: [
+      { q: "المصدر الرئيس لحرارة الأرض وغلافها الجوي هو:", opts: ["القمر","باطن الأرض","الشمس","الطاقة الحرارية الأرضية"], ans: 2 },
+      { q: "تبلغ نسبة الأشعة الشمسية التي يكتسبها سطح الأرض من مجمل الإشعاع الشمسي:", opts: ["23%","9%","2%","66%"], ans: 3 },
+      { q: "نسبة الأشعة التي تعكسها السحب من الإشعاع الشمسي:", opts: ["23%","9%","66%","2%"], ans: 0 },
+      { q: "يُعدّ الحرارة أهم عناصر المناخ لأن:", opts: ["لها لون مميز","تتأثر بها جميع العناصر الأخرى","تقاس بالمليبار","تنتج الأمطار مباشرة"], ans: 1 },
+      { q: "لماذا ترتفع درجات الحرارة في المناطق الاستوائية وتنخفض في المناطق القطبية؟", opts: ["لأن المناطق الاستوائية أعلى ارتفاعًا","بسبب زاوية سقوط أشعة الشمس","بسبب الرياح الموسمية","بسبب البُعد عن البحر"], ans: 1 },
+      { q: "أعظم مقدار سنوي للإشعاع الشمسي يكون عند دائرة العرض:", opts: ["صفر (الاستواء)","20 شمالًا وجنوبًا","60 شمالًا وجنوبًا","45 شمالًا وجنوبًا"], ans: 1 },
+      { q: "درجة غليان الماء على التحديد بالمقياس المئوي هي:", opts: ["100 درجة","212 درجة","32 درجة","0 درجة"], ans: 0 },
+      { q: "درجة تجمد الماء على التحديد بالمقياس الفهرنهيتي هي:", opts: ["0 درجة","32 درجة","100 درجة","212 درجة"], ans: 1 },
+      { q: "الضغط الجوي هو:", opts: ["درجة حرارة الهواء","وزن عمود الهواء الواقع على منطقة ما","نسبة الأكسجين في الهواء","سرعة الرياح"], ans: 1 },
+      { q: "متوسط الضغط الجوي عند مستوى سطح البحر بوحدة المليبار هو:", opts: ["760 مليبار","1013 مليبار","500 مليبار","1500 مليبار"], ans: 1 },
+      { q: "العلاقة بين درجة الحرارة والضغط الجوي:", opts: ["طردية","عكسية","لا علاقة بينهما","ثابتة دائمًا"], ans: 1 },
+      { q: "كيف يؤثر بخار الماء على الضغط الجوي؟", opts: ["يرفعه دائمًا","كلما زاد بخار الماء انخفض الضغط","لا تأثير له","يثبّته"], ans: 1 },
+    ]
+  },
+  {
+    id: 2,
+    name: "الرياح وأنواعها",
+    questions: [
+      { q: "الرياح هي:", opts: ["الهواء في حالة السكون","الضغط الجوي المتحرك","الهواء في حالة الحركة","بخار الماء في الجو"], ans: 2 },
+      { q: "تنتقل الرياح من:", opts: ["مناطق الضغط المنخفض إلى المرتفع","مناطق الضغط المرتفع إلى المنخفض","من القطبين إلى الاستواء فقط","من البحر إلى اليابس دائمًا"], ans: 1 },
+      { q: "إذا قلنا رياح شمالية غربية فهذا يعني أن الرياح آتية من جهة:", opts: ["الجنوب الشرقي","الشمال الغربي","الشمال الشرقي","الجنوب الغربي"], ans: 1 },
+      { q: "تُقاس سرعة الرياح بجهاز يسمى:", opts: ["السيكرومتر","الهيجروجراف","الأنيمومتر","الباروجراف"], ans: 2 },
+      { q: "يُحدد اتجاه هبوب الرياح بجهاز:", opts: ["الأنيمومتر","دوارة الرياح","الباروجراف","البارومتر"], ans: 1 },
+      { q: "الرياح التي تهب وفق نظام ثابت طوال العام هي:", opts: ["الرياح اليومية","الرياح المحلية","الرياح الموسمية","الرياح الدائمة"], ans: 3 },
+      { q: "الرياح التي تهب في اتجاه محدد في النصف الأول من العام ثم تعكس اتجاهها في النصف الثاني هي:", opts: ["الرياح الدائمة","الرياح اليومية","الرياح الموسمية","الرياح المحلية"], ans: 2 },
+      { q: "أهم نطاقات هبوب الرياح الموسمية في العالم:", opts: ["شمال أوروبا","غرب إفريقيا","جنوب شرق آسيا","شمال أمريكا"], ans: 2 },
+      { q: "رياح السيروكو تهب من:", opts: ["جبال الألب إلى فرنسا","الصحراء الكبرى إلى سواحل إفريقيا الشمالية","شمال إيطاليا إلى سويسرا","الجزيرة العربية إلى إيران"], ans: 1 },
+      { q: "رياح الخماسين سُميت بهذا الاسم لأنها:", opts: ["تهب بسرعة 50 عقدة","تهب في 50 يومًا تقريبًا","تضم 50 نوعًا من الغبار","تهب على ارتفاع 50 مترًا"], ans: 1 },
+      { q: "رياح السَّمُوم تهب من:", opts: ["البحر المتوسط إلى أوروبا","الصحراء في شبه الجزيرة العربية إلى أجزائها الشمالية","الصحراء الكبرى إلى السواحل","جبال الروكي إلى سهول كندا"], ans: 1 },
+      { q: "نسيم البحر يبدأ في هبوبه بعد شروق الشمس بـ:", opts: ["ساعة واحدة","ساعتين","نحو أربع ساعات","ثماني ساعات"], ans: 2 },
+      { q: "تأثير نسيم البر والبحر لا يتعدى المناطق الساحلية حتى مسافة:", opts: ["10 كم","30 كم","100 كم","5 كم"], ans: 1 },
+    ]
+  },
+  {
+    id: 3,
+    name: "الرطوبة النسبية والأمطار",
+    questions: [
+      { q: "الرطوبة المطلقة تعرَّف بأنها:", opts: ["النسبة المئوية لبخار الماء","مقدار بخار الماء الموجود فعلًا في المتر المكعب من الهواء","درجة تكاثف البخار","نقطة الندى"], ans: 1 },
+      { q: "العلاقة بين درجة حرارة الهواء والرطوبة النسبية هي:", opts: ["طردية","عكسية","لا علاقة","تختلف بحسب الموسم"], ans: 1 },
+      { q: "يُقاس الرطوبة بجهاز السيكرومتر الذي يتكون من:", opts: ["ثلاثة ثرموميترات","ثرموميترين أحدهما مبلل والآخر جاف","باروميتر وثرموميتر","مستودع زئبقي وانبوبة زجاجية"], ans: 1 },
+      { q: "التكاثف هو انتقال بخار الماء:", opts: ["من سائل إلى غاز","من صلب إلى سائل","من غازي إلى سائل أو صلب","من سائل إلى صلب فقط"], ans: 2 },
+      { q: "أهم مظاهر التكاثف على الإطلاق هي:", opts: ["الضباب","الأمطار","الصقيع","الثلج"], ans: 1 },
+      { q: "الأمطار التصاعدية تسود في المناطق:", opts: ["القطبية","الصحراوية","الاستوائية","المعتدلة فقط"], ans: 2 },
+      { q: "الأمطار التضاريسية تسقط عندما:", opts: ["تلتقي كتلة باردة بكتلة دافئة","تصطدم الرياح المحملة بالبخار بعائق جبلي","يسخن الهواء ويصعد","ترتفع الرطوبة النسبية إلى 100%"], ans: 1 },
+      { q: "معظم أمطار جنوب غرب المملكة العربية السعودية في جبال السراوات هي أمطار:", opts: ["تصاعدية","جبهات أعاصير","تضاريسية","موسمية بحتة"], ans: 2 },
+      { q: "الجانب المقابل للرياح بعد عبور الجبل يسمى منطقة:", opts: ["الذروة","ظل المطر","الجبهة الهوائية","الإشعاع الأرضي"], ans: 1 },
+      { q: "أمطار الجبهات تنشأ بسبب:", opts: ["التقاء كتلة هوائية باردة بأخرى دافئة","ارتفاع الهواء عند الاستواء","اصطدام الرياح بالجبال","ارتفاع الرطوبة في التروبوسفير"], ans: 0 },
+      { q: "يُقاس المطر بوحدة:", opts: ["الكيلوجرام","المليمتر أو البوصة","السنتيمتر المكعب","الكيلومتر"], ans: 1 },
+      { q: "أول أكسيد الكربون وأكسيد النيتروجين يُعدّان من أكثر ملوثات الغلاف الجوي:", opts: ["شيوعًا","نفعًا","ندرةً","انعكاسًا للضوء"], ans: 0 },
+    ]
+  },
+  {
+    id: 4,
+    name: "الغلاف الحيوي والأقاليم الطبيعية",
+    questions: [
+      { q: "العوامل المؤثرة في توزيع النباتات الطبيعية هي:", opts: ["المناخ فقط","التربة فقط","المناخ والتربة والتضاريس والإنسان","الأمطار والرياح فقط"], ans: 2 },
+      { q: "أكثر عناصر المناخ تأثيرًا في التوزيع الجغرافي للنباتات هي:", opts: ["الرياح والضباب","الحرارة والضوء والماء","درجة الضغط الجوي","الرطوبة النسبية فقط"], ans: 1 },
+      { q: "يمتد الإقليم الاستوائي على جانبي خط الاستواء بين درجتي عرض:", opts: ["5 شمالًا وجنوبًا","15 شمالًا وجنوبًا","23.5 شمالًا وجنوبًا","30 شمالًا وجنوبًا"], ans: 0 },
+      { q: "المدى الحراري السنوي في الإقليم الاستوائي:", opts: ["أكثر من 20 درجة","أقل من 5 درجات مئوية","صفر دائمًا","يزيد في فصل الشتاء"], ans: 1 },
+      { q: "تسقط أمطار الإقليم الاستوائي طوال العام مع زيادة في فصلي:", opts: ["الصيف والشتاء","الربيع والخريف","الشتاء والخريف","الصيف والربيع"], ans: 1 },
+      { q: "أشجار الماهوجني والأبنوس والكينا توجد في:", opts: ["الغابات الصنوبرية","الصحاري","الغابات الاستوائية","حشائش السافانا"], ans: 2 },
+      { q: "تمتد الأقاليم المدارية بين درجتي عرض:", opts: ["صفر و15","5 و23.5 شمالًا وجنوبًا","15 و30","23.5 و60"], ans: 1 },
+      { q: "تُعرف حشائش السافانا في البرازيل بـ:", opts: ["اللانوس","الكامبوس","البمبا","السافانا"], ans: 1 },
+      { q: "تغطي السافانا من مساحة قارة إفريقيا:", opts: ["ربعها","نصفها","ثلثها","10% منها"], ans: 2 },
+      { q: "الإقليم الموسمي يظهر في:", opts: ["شمال أوروبا","وسط آسيا","جنوب غرب شبه الجزيرة العربية","القطبين"], ans: 2 },
+      { q: "تتميز حيوانات الإقليم الاستوائي بـ:", opts: ["الضخامة والسرعة","صغر حجمها لكثافة الأشجار","التكيف مع البرد","قلة التنوع"], ans: 1 },
+    ]
+  },
+  {
+    id: 5,
+    name: "الأقاليم الصحراوية",
+    questions: [
+      { q: "يُقل مقدار المطر السنوي في المناطق الصحراوية عن:", opts: ["1000 مم","500 مم","250 مم","100 مم"], ans: 2 },
+      { q: "تغطي المناطق الجافة من يابس الكرة الأرضية نحو:", opts: ["نصفه","ربعه","ثلثه","عشره"], ans: 2 },
+      { q: "تمتد الصحاري الحارة في غربي القارات بين درجتي العرض:", opts: ["5 و15","18 و30","30 و60","60 و90"], ans: 1 },
+      { q: "يزيد متوسط الحرارة السنوي في الصحاري الحارة على:", opts: ["10 درجات","18 درجة","25 درجة","30 درجة"], ans: 1 },
+      { q: "أعلى درجة حرارة قد تصل إليها الصحاري الحارة صيفًا:", opts: ["35 درجة","40 درجة","50 درجة","60 درجة"], ans: 2 },
+      { q: "من أمثلة الصحاري المعتدلة:", opts: ["صحراء الربع الخالي","صحراء الصحراء الكبرى","صحراء جوبي في منغوليا","الصحاري القطبية"], ans: 2 },
+      { q: "تتميز النباتات الصحراوية بـ:", opts: ["كثافتها وطول جذوعها","قدرتها على النمو في المناخ الجاف","اتساع أوراقها","تحملها للبرد الشديد"], ans: 1 },
+      { q: "من وسائل تكيف النباتات الصحراوية مع الجفاف:", opts: ["اتساع الأوراق لامتصاص الندى","التفاف الأوراق وامتداد الجذور عمقًا","زيادة معدل النتح","الاعتماد على الأمطار فقط"], ans: 1 },
+      { q: "يُعدّ أكثر الحيوانات تكيفًا مع الجفاف:", opts: ["الذئب القطبي","الدب القطبي","الجمل","الكاريبو"], ans: 2 },
+      { q: "أهم حيوانات الصحاري الباردة في أوراسيا:", opts: ["الجمل","الرنة","الدب القطبي","الضب"], ans: 1 },
+      { q: "أفضل مكان لعيش المها العربي (الوضيحي) في الجزيرة العربية هو:", opts: ["المرتفعات الجبلية","المستنقعات","الربع الخالي","الواحات"], ans: 2 },
+    ]
+  },
+  {
+    id: 6,
+    name: "الخرائط وعناصرها وأنواعها",
+    questions: [
+      { q: "الخريطة هي:", opts: ["صورة جوية للأرض","تمثيل لسطح الكرة الأرضية أو جزء منه على لوحة مستوية","قياس المسافات بالبوصلة","رسم تخطيطي غير مقنن"], ans: 1 },
+      { q: "عنوان الخريطة يُعدّ:", opts: ["عنصرًا كماليًا","اسمًا لها يميزها ويوضح هدف رسمها","جزءًا من إطار الخريطة","جزءًا من المفتاح"], ans: 1 },
+      { q: "مقياس الرسم هو النسبة التي تمثّل:", opts: ["المساحة الحقيقية فقط","الأبعاد على الخريطة إلى الأبعاد الحقيقية","الاتجاهات على الخريطة","ألوان الخريطة"], ans: 1 },
+      { q: "إذا كانت المسافة على الخريطة 5 سم ومقياس الرسم 1:100.000، فالمسافة الحقيقية:", opts: ["5 كم","500 م","50 كم","0.5 كم"], ans: 0 },
+      { q: "مفتاح الخريطة هو:", opts: ["الجهة التي يشير إليها السهم","مجموعة المصطلحات التي تمثل ظواهر الخريطة","مقياس الرسم","اتجاه الشمال"], ans: 1 },
+      { q: "يُمثّل أعلى الخريطة دائمًا جهة:", opts: ["الجنوب","الشمال","الشرق","الغرب"], ans: 1 },
+      { q: "الخرائط الكدسترالية ترسم بمقياس رسم:", opts: ["أصغر من 1:500.000","أصغر من 1:1.000.000","أكبر من 1:10.000","من 1:25.000 إلى 1:500.000"], ans: 2 },
+      { q: "الخرائط الطبوغرافية ترسم بمقياس رسم من:", opts: ["1:25.000 إلى 1:500.000","1:10 إلى 1:100","1:500.000 إلى 1:1.000.000","1:5.000.000 فأكثر"], ans: 0 },
+      { q: "خرائط التوزيعات الطبيعية والبشرية تستخدم في:", opts: ["الملاحة الجوية","المقياس المخروطي","الخرائط الطبوغرافية","خرائط السكان"], ans: 1 },
+      { q: "المسلمون استعملوا في رسم خرائطهم اللون الأزرق لـ:", opts: ["الجبال","الأنهار","البحار","المدن"], ans: 2 },
+      { q: "اعتُبرت خرائط الإدريسي أوجَ ما بلغه علم رسم الخرائط عند:", opts: ["الإغريق","المصريين القدماء","المسلمين","الصينيين"], ans: 2 },
+    ]
+  },
+  {
+    id: 7,
+    name: "خطوط الكنتور والـGPS والـGIS",
+    questions: [
+      { q: "خطوط الكنتور هي خطوط وهمية تصل بين النقاط:", opts: ["المتساوية في درجة الحرارة","المتساوية في الارتفاع","المتساوية في الضغط الجوي","المتساوية في كمية الأمطار"], ans: 1 },
+      { q: "إذا تباعدت خطوط الكنتور فهذا يدل على:", opts: ["انحدار شديد","انحدار متدرج","منطقة مستوية","جرف صخري"], ans: 1 },
+      { q: "إذا تقاربت خطوط الكنتور فهذا يدل على:", opts: ["انحدار متدرج","سهل واسع","انحدار شديد","هضبة منبسطة"], ans: 2 },
+      { q: "من خصائص خطوط الكنتور أنها:", opts: ["تتقاطع دائمًا","خطوط مفتوحة","خطوط مقفلة لا تنتهي في مكان ما","تتوازى مع دوائر العرض"], ans: 2 },
+      { q: "تُعدّ خطوط الكنتور أفضل وسيلة لتمثيل سطح الأرض لأنها:", opts: ["أسهل في الرسم","لا تحتاج إلى مقياس رسم","تُجسّم التضاريس بكل أبعادها","أرخص تكلفةً"], ans: 2 },
+      { q: "كلمة GPS اختصار لـ:", opts: ["نظام تحديد المواقع العالمي","نظام الاستشعار الجغرافي","نظام المعلومات الجغرافية","نظام تحديد المسافات العالمي"], ans: 0 },
+      { q: "طوّرت نظام GPS أساسًا:", opts: ["وكالة ناسا","الحكومة الأمريكية للاستعمال العسكري","الأمم المتحدة","الاتحاد الأوروبي"], ans: 1 },
+      { q: "نظام المساحة العالمي المستخدم دوليًا اليوم اختصاره:", opts: ["GIS","GPS","WGS84","SPOT"], ans: 2 },
+      { q: "نظم المعلومات الجغرافية GIS بدأ ظهورها أول مرة في:", opts: ["الولايات المتحدة الأمريكية عام 1964","كندا عام 1964","البريطانيين عام 1970","الاتحاد السوفيتي عام 1960"], ans: 1 },
+      { q: "تُعرَّف نظم المعلومات الجغرافية بأنها:", opts: ["أقمار صناعية للتصوير","نظام حاسوبي لجمع البيانات المكانية وإدارتها ومعالجتها","أجهزة قياس الضغط الجوي","برامج رسم الخرائط الورقية"], ans: 1 },
+      { q: "في بيانات الاستشعار عن بعد تظهر النباتات الخضراء بدرجات اللون:", opts: ["الأزرق الناصع","الأسود","الأحمر","البني والأصفر"], ans: 2 },
+      { q: "يدل اللون الأسود في بيانات الاستشعار عن بعد على:", opts: ["المدن","الصخور والتراب","المياه العميقة الصافية","المياه المحملة بالرواسب"], ans: 2 },
+      { q: "المسقط الأسطواني يُستعمل في بناء خرائط:", opts: ["الصحاري","الملاحة البحرية والجوية","الأراضي القطبية","الدول الصغيرة"], ans: 1 },
+      { q: "المسقط المخروطي يصلح لتمثيل المناطق الواقعة بين دائرتي العرض:", opts: ["0 إلى 30","30 إلى 60","60 إلى 90","0 إلى 15"], ans: 1 },
+    ]
+  }
+];
+
+// ============================================================
+// STATE
+// ============================================================
+let currentSection = null;
+let currentQ = 0;
+let selected = null;
+let checked = false;
+let scores = {}; // sectionId -> {correct, total}
+let answers = []; // per question: null | index chosen
+
+function init() {
+  // init scores
+  SECTIONS.forEach(s => scores[s.id] = {correct: 0, total: s.questions.length, answered: 0});
+  renderIndex();
+}
+
+// ============================================================
+// SCREENS
+// ============================================================
+function show(id) {
+  ['splash','index-screen','quiz-screen','result-screen'].forEach(s => {
+    document.getElementById(s).style.display = 'none';
+  });
+  document.getElementById(id).style.display = id === 'splash' ? 'flex' : 'block';
+}
+
+function showIndex() {
+  renderIndex();
+  show('index-screen');
+}
+
+// ============================================================
+// INDEX
+// ============================================================
+function renderIndex() {
+  const grid = document.getElementById('section-grid');
+  grid.innerHTML = '';
+  SECTIONS.forEach(s => {
+    const sc = scores[s.id];
+    const pct = sc.answered > 0 ? Math.round(sc.correct / sc.answered * 100) : 0;
+    const circumference = 100;
+    const offset = circumference - (pct / 100 * circumference);
+
+    const card = document.createElement('div');
+    card.className = 'section-card';
+    card.onclick = () => startSection(s.id);
+    card.innerHTML = `
+      <svg class="sc-prog" viewBox="0 0 36 36">
+        <circle class="sc-prog-circle" cx="18" cy="18" r="15.9"/>
+        <circle class="sc-prog-arc" cx="18" cy="18" r="15.9"
+          style="stroke-dashoffset:${offset}; stroke:${pct>=70?'#27c97a':pct>0?'#f5c842':'#2a3f58'}"/>
+      </svg>
+      <div class="sc-num">القسم ${s.id + 1}</div>
+      <div class="sc-name">${s.name}</div>
+      <div class="sc-count">✦ ${s.questions.length} سؤال${sc.answered>0?' &nbsp;|&nbsp; ✓ '+sc.correct+'/'+sc.answered:''}</div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+// ============================================================
+// QUIZ
+// ============================================================
+function startSection(id) {
+  currentSection = SECTIONS.find(s => s.id === id);
+  currentQ = 0;
+  answers = new Array(currentSection.questions.length).fill(null);
+  // reset score for this section
+  scores[id] = {correct: 0, total: currentSection.questions.length, answered: 0};
+  show('quiz-screen');
+  renderQ();
+}
+
+function renderQ() {
+  const s = currentSection;
+  const q = s.questions[currentQ];
+  const total = s.questions.length;
+
+  document.getElementById('quiz-section-label').textContent = s.name;
+  document.getElementById('q-counter').textContent = `السؤال ${currentQ + 1} من ${total}`;
+  document.getElementById('progress-fill').style.width = ((currentQ) / total * 100) + '%';
+  document.getElementById('q-text').textContent = q.q;
+
+  // options
+  const optDiv = document.getElementById('options');
+  optDiv.innerHTML = '';
+  const letters = ['أ','ب','ج','د'];
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.innerHTML = `<span class="opt-letter">${letters[i]}</span>${opt}`;
+    btn.onclick = () => selectOpt(i);
+    optDiv.appendChild(btn);
+  });
+
+  // feedback
+  const fb = document.getElementById('feedback');
+  fb.style.display = 'none';
+  fb.className = 'feedback';
+
+  // buttons
+  document.getElementById('btn-check').style.display = 'inline-block';
+  document.getElementById('btn-check').disabled = true;
+  document.getElementById('btn-next').className = 'btn-next';
+  document.getElementById('btn-next').textContent = (currentQ + 1 < total) ? 'التالي ←' : 'عرض النتيجة';
+
+  selected = null;
+  checked = false;
+
+  // restore previous answer if any
+  if (answers[currentQ] !== null) {
+    // if already answered show result
+    selected = answers[currentQ];
+    checked = true;
+    showResult(q);
+  }
+
+  updateScorePill();
+}
+
+function selectOpt(i) {
+  if (checked) return;
+  selected = i;
+  const btns = document.querySelectorAll('.opt-btn');
+  btns.forEach(b => b.style.borderColor = '');
+  btns[i].style.borderColor = 'var(--accent2)';
+  document.getElementById('btn-check').disabled = false;
+}
+
+function checkAnswer() {
+  if (selected === null || checked) return;
+  checked = true;
+  const q = currentSection.questions[currentQ];
+  const isCorrect = selected === q.ans;
+
+  // record
+  if (answers[currentQ] === null) {
+    answers[currentQ] = selected;
+    scores[currentSection.id].answered++;
+    if (isCorrect) scores[currentSection.id].correct++;
+  }
+
+  showResult(q);
+}
+
+function showResult(q) {
+  const btns = document.querySelectorAll('.opt-btn');
+  btns.forEach(b => b.disabled = true);
+  btns[q.ans].classList.add('correct');
+  if (selected !== null && selected !== q.ans) btns[selected].classList.add('wrong');
+
+  const fb = document.getElementById('feedback');
+  const isCorrect = selected === q.ans;
+  fb.className = 'feedback ' + (isCorrect ? 'correct-fb' : 'wrong-fb');
+  fb.textContent = isCorrect ? '✓ إجابة صحيحة!' : `✗ الإجابة الصحيحة: ${q.opts[q.ans]}`;
+  fb.style.display = 'flex';
+
+  document.getElementById('btn-check').style.display = 'none';
+  document.getElementById('btn-next').classList.add('visible');
+  updateScorePill();
+}
+
+function nextQ() {
+  if (currentQ + 1 < currentSection.questions.length) {
+    currentQ++;
+    renderQ();
+  } else {
+    showResult2();
+  }
+}
+
+function updateScorePill() {
+  const sc = scores[currentSection.id];
+  document.getElementById('score-pill').textContent = sc.correct + ' / ' + sc.answered;
+}
+
+// ============================================================
+// RESULTS
+// ============================================================
+function showResult2() {
+  show('result-screen');
+  const sc = scores[currentSection.id];
+  const total = sc.total;
+  const correct = sc.correct;
+  const pct = Math.round(correct / total * 100);
+
+  // ring animation
+  const arc = document.getElementById('ring-arc');
+  const circ = 2 * Math.PI * 56;
+  arc.style.strokeDasharray = circ;
+  arc.style.strokeDashoffset = circ;
+  setTimeout(() => {
+    arc.style.strokeDashoffset = circ - (pct / 100 * circ);
+    arc.style.stroke = pct >= 70 ? 'var(--right)' : pct >= 50 ? 'var(--gold)' : 'var(--wrong)';
+  }, 100);
+
+  document.getElementById('ring-pct').textContent = pct + '%';
+
+  let emoji = '🎉', title = 'ممتاز!', msg = 'أداء رائع في هذا القسم!';
+  if (pct < 50) { emoji = '📚'; title = 'تحتاج مراجعة'; msg = 'راجع المحتوى وأعد المحاولة.'; }
+  else if (pct < 70) { emoji = '👍'; title = 'جيد'; msg = 'يمكنك تحسين نتيجتك بمراجعة الأخطاء.'; }
+  else if (pct < 90) { emoji = '🌟'; title = 'جيد جدًا'; msg = 'نتيجة ممتازة! واصل.'; }
+
+  document.getElementById('result-emoji').textContent = emoji;
+  document.getElementById('result-title').textContent = title;
+  document.getElementById('result-msg').textContent = msg;
+  document.getElementById('result-stats').innerHTML = `
+    <div class="rs-box"><div class="rs-num" style="color:var(--right)">${correct}</div><div class="rs-lbl">إجابات صحيحة</div></div>
+    <div class="rs-box"><div class="rs-num" style="color:var(--wrong)">${total - correct}</div><div class="rs-lbl">إجابات خاطئة</div></div>
+    <div class="rs-box"><div class="rs-num" style="color:var(--gold)">${total}</div><div class="rs-lbl">إجمالي الأسئلة</div></div>
+  `;
+}
+
+function retrySection() {
+  startSection(currentSection.id);
+}
+
+// ============================================================
+// BOOT
+// ============================================================
+init();
+</script>
+</body>
+</html>
